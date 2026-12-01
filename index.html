@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171c1b">
+<meta name="description" content="跟著九比十六的動畫簡報，從三個正方形、拼圖證明和生活例子看懂畢氏定理。">
+<title>畢氏定理｜看得見的幾何</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23171c1b'/%3E%3Cpath d='M13 49V14L52 49Z' fill='%23ffc679' stroke='%23ffc679' stroke-width='2'/%3E%3Cpath d='M14 39h10v10' fill='none' stroke='%23171c1b' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--night:#171c1b;--panel:#222926;--line:#39423d;--text:#f5f0e5;--muted:#b2bdb2;--gold:#ffc679;--ink:#192d27;--paper:#f8f3e5;--mint:#8bd8b5;--a:#03765e;--b:#b44732;--c:#674293;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 22% 42%,#2d342a 0,transparent 44rem),var(--night);color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #deb33e;outline-offset:3px}
+[hidden]{display:none!important}
+.shell{max-width:1180px;margin:auto;padding:0 34px}
+.topbar{height:70px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.brand,.top-actions{display:flex;align-items:center;gap:12px}
+.brand{font-size:16px;font-weight:800;letter-spacing:.1em}
+.brand svg{background:var(--gold);border-radius:9px;color:var(--ink);padding:6px;width:34px;height:34px}
+button,.top-actions button{color:inherit}
+.outline{background:#232b25;border:1px solid var(--line);border-radius:9px;min-height:44px;padding:0 13px;font-size:13px;font-weight:700}
+.outline:hover,.icon-btn:hover{background:#39423a}
+main{display:grid;grid-template-columns:minmax(350px,1fr) minmax(345px,1fr);gap:58px;align-items:start;padding:28px 0 24px}
+.player{margin:0 auto;width:min(100%,410px,max(320px,calc((100svh - 199px) * .5625)));min-width:0}
+.stage{aspect-ratio:9/16;position:relative;isolation:isolate;background:var(--paper);color:var(--ink);border-radius:18px;overflow:hidden;container-type:inline-size;box-shadow:0 17px 38px #080b0a66}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#40584a0f 1px,transparent 1px),linear-gradient(90deg,#40584a0f 1px,transparent 1px);background-size:5cqw 5cqw;mask-image:linear-gradient(transparent,#000 20%,#000 77%,transparent);z-index:-1}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;padding:7cqw 7cqw 0;animation:turn .47s cubic-bezier(.2,.75,.24,1) both}
+.scene.back{--entry:-5cqw}
+@keyframes turn{from{opacity:0;transform:translateX(var(--entry,5cqw));clip-path:inset(0 0 0 4%)}to{opacity:1;transform:translateX(0);clip-path:inset(0)}}
+.scene-top{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:3.5cqw;letter-spacing:.12em;min-height:8cqw;border-bottom:1px solid #25473740;padding-bottom:2.5cqw}
+.scene-top span:first-child{display:flex;gap:1.6cqw;align-items:center}
+.scene-top span:first-child::before{content:"";width:1.8cqw;height:1.8cqw;background:var(--a);transform:rotate(45deg);display:inline-block}
+.scene h2{font-family:"Noto Serif CJK TC","Songti TC","PMingLiU",serif;font-size:9.4cqw;line-height:1.22;letter-spacing:-.035em;margin:5.5cqw 0 1.5cqw;font-weight:900}
+.scene h2 em{font-style:normal;color:var(--a)}
+.scene .lead{margin:1cqw 0 0;font-size:4.15cqw;font-weight:650;color:#3e5146;line-height:1.45}
+.cover h2{font-size:13.5cqw;line-height:1.04;margin-top:6.4cqw}
+.cover h2 em{display:block;font-size:9.4cqw;margin-top:2cqw;color:#164f40}
+.art{position:relative;height:74cqw;margin:4cqw 0 1.5cqw;flex:none;display:flex;align-items:center;justify-content:center}
+.art>svg{width:100%;height:100%;overflow:visible}
+.cover .art{height:79cqw;margin:4.4cqw 0 2.2cqw}
+.art.short{height:61cqw;margin-block:3cqw 1.3cqw}
+.art.lab-art{height:52cqw;margin-block:2cqw 1cqw}
+.art.quiz-art{height:45cqw;margin-block:2cqw 0}
+.diagram text{font-family:inherit;font-weight:800;paint-order:stroke;stroke:var(--paper);stroke-width:2.2;stroke-linejoin:round}
+.diagram .mono{font-family:system-ui,sans-serif}
+.diagram .raw{stroke:none}
+.diagram .trace{stroke-dasharray:var(--length,700);stroke-dashoffset:var(--length,700);animation:draw 1.45s .15s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.diagram .reveal{opacity:0;animation:appear .52s var(--delay,.22s) ease both}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+.diagram .is-highlighted{filter:drop-shadow(0 0 3px #144e4670)}
+.diagram .lift{transform-box:fill-box;transform-origin:center;animation:lift .65s var(--delay,.12s) cubic-bezier(.2,.7,.26,1.15) both}
+@keyframes lift{from{opacity:0;transform:translateY(10px) scale(.93)}to{opacity:1;transform:translateY(0) scale(1)}}
+.stage .paused-motion .trace,.stage .paused-motion .reveal,.stage .paused-motion .lift{animation-play-state:paused}
+.formula,.scene-note{border-top:1px solid #25473756;text-align:center;padding:2.5cqw 0 0;line-height:1.36}
+.formula{font-family:system-ui,sans-serif;font-size:8.9cqw;font-weight:850;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.formula.small{font-size:6.4cqw;letter-spacing:-.02em}
+.formula .a,.a-ink{color:var(--a)}.formula .b,.b-ink{color:var(--b)}.formula .c,.c-ink{color:var(--c)}
+.scene-note{font-size:4.2cqw;font-weight:750}
+.scene-note strong{color:var(--a)}
+.scene-actions{display:flex;justify-content:center;gap:2cqw;margin-top:2cqw}
+.paper-btn{color:var(--ink);border:1px solid #789083;background:#fffcf2;border-radius:2cqw;padding:1cqw 2.3cqw;min-height:max(32px,10cqw);font-size:3.75cqw;font-weight:800}
+.paper-btn:hover,.paper-btn[aria-pressed="true"]{background:#cdeedf;border-color:#317c62}
+.proof-desc{font-size:3.45cqw;text-align:center;min-height:6cqw;margin:1cqw 0 0;color:#3e5146}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin:0 0 2cqw}
+.rows label{display:flex;flex-direction:column;border:1px solid #809487;border-radius:2cqw;padding:1.1cqw 1.7cqw 0;background:#fff9;font-weight:800;font-size:3.8cqw}
+.rows input{width:100%;height:7cqw;margin:0;min-height:23px;accent-color:var(--a);color-scheme:light}
+.rows label:nth-child(2) input{accent-color:var(--b)}
+.drag-node{cursor:grab;touch-action:none}.drag-node:active{cursor:grabbing}
+.quiz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;margin:0 0 2cqw}
+.quiz-grid button{font-size:4.7cqw}
+.quiz-grid .correct{background:#c9ecda;border-color:var(--a)}
+.quiz-grid .wrong{background:#ffe1d7;border-color:var(--b)}
+.quiz-feedback{color:#364f43;font-size:3.65cqw;margin:0;min-height:10cqw;line-height:1.35;text-align:center;font-weight:700}
+.caption-wrap{position:absolute;z-index:2;bottom:5.3cqw;left:6cqw;right:6cqw;pointer-events:none}
+.caption{min-height:14cqw;display:grid;place-items:center;text-align:center;margin:0;padding:1.65cqw 3cqw;background:#172c26;box-shadow:0 5px 14px #172c2626;color:#fff9e8;border-radius:2.3cqw;font-size:4.35cqw;font-weight:750;line-height:1.42;overflow-wrap:anywhere}
+.player:fullscreen{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#101714;padding:0 8px}
+.player:fullscreen .stage{width:min(100%,calc((100svh - 80px) * .5625));border-radius:0}
+.player:fullscreen .transport{width:min(100%,max(290px,calc((100svh - 80px) * .5625)))}
+::backdrop{background:#101714}
+.transport{padding-top:11px}
+.timeline{display:block;width:100%;padding:0;margin:0;cursor:pointer;accent-color:var(--gold);height:23px}
+.controls{display:flex;align-items:center;gap:3px}
+.icon-btn{min-width:44px;height:44px;border:0;border-radius:8px;background:transparent;display:inline-grid;place-items:center;padding:0}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn.primary{color:var(--ink);background:var(--gold);border-radius:50%;margin-inline:2px}
+.icon-btn.primary:hover,.listen:hover{background:#ffda9c}
+.icon-btn:disabled{opacity:.33;cursor:default;background:transparent}
+.icon-btn[aria-pressed="false"]{color:var(--muted)}
+.time{margin:0 auto 0 5px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side{padding:12px 0 0;max-width:540px;min-width:0}
+.kicker{margin:0;color:var(--gold);font-weight:800;letter-spacing:.15em;font-size:13px}
+h1{font-family:"Noto Serif CJK TC","Songti TC","PMingLiU",serif;margin:7px 0 8px;font-size:clamp(37px,4.45vw,62px);letter-spacing:-.05em;line-height:1.15}
+.intro{color:var(--muted);max-width:37ch;margin:0;line-height:1.65;font-size:15px}
+.audio-row{margin:16px 0 22px;display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+.listen{background:var(--gold);color:var(--ink);border:0;border-radius:9px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;gap:7px;font-weight:850;font-size:13px}
+.listen svg{width:17px;height:17px}
+#voice-status{margin:0;font-size:12px;color:var(--muted);line-height:1.45;flex:1 1 170px;max-width:280px}
+.chapter-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 8px;gap:6px}
+.chapter-head h2{font-size:16px;margin:0;font-weight:850}
+.chapter-head span{color:var(--muted);font-size:12px;white-space:nowrap}
+.chapter-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;list-style:none;padding:0;margin:0}
+.chapter-list button{width:100%;display:flex;align-items:center;gap:9px;border:1px solid #3d4940;background:#232b26;border-radius:9px;text-align:left;padding:6px 8px;min-height:49px;font-size:13px;font-weight:750}
+.chapter-list button:hover{background:#303c33}
+.chapter-list button[aria-current="step"]{background:#f7cf93;color:var(--ink);border-color:#f7cf93}
+.chapter-list .number{font-size:11px;color:var(--gold);background:#151d18;border-radius:5px;padding:4px 5px;font-variant-numeric:tabular-nums}
+.chapter-list button[aria-current="step"] .number{background:#ddb47d;color:#20372d}
+.chapter-list .chapter-time{margin-left:auto;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chapter-list button[aria-current="step"] .chapter-time{color:#3f5546}
+.study-note{margin-top:16px;background:#232b26;border-left:3px solid var(--mint);border-radius:0 9px 9px 0;padding:11px 12px 11px 14px}
+.study-note h2{font-size:13px;color:var(--mint);margin:0 0 4px}
+.study-note p{font-size:13px;line-height:1.6;margin:0;color:var(--text)}
+footer{padding:13px 0 22px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+dialog{color:var(--text);background:#222b25;border:1px solid #576859;border-radius:13px;width:min(435px,calc(100% - 32px));padding:20px}
+dialog::backdrop{background:#080b09b8}
+dialog h2{margin:0 0 14px;font-size:20px}
+dialog p,dialog label{font-size:14px;line-height:1.6}
+dialog select{width:100%;margin:5px 0;padding:10px;border-radius:8px;border:1px solid #576859;background:#171c1b;color:var(--text)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:800px){
+  .shell{padding:0 19px}.topbar{height:59px}
+  main{gap:25px;grid-template-columns:minmax(300px,1fr) minmax(275px,1fr)}
+  .chapter-list .chapter-time{display:none}
+}
+@media (max-width:640px){
+  .shell{padding:0 12px}.topbar{height:53px}.brand{font-size:14px}.brand svg{width:29px;height:29px}
+  .top-actions{gap:5px}.outline{padding:0 8px;font-size:12px}
+  main{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:10px}
+  .player,.side{width:min(100%,410px);max-width:100%}.side{padding-top:0}
+  .stage{border-radius:12px}.audio-row{margin-bottom:18px}.chapter-list .chapter-time{display:inline}
+}
+@media (max-width:365px){
+  .time{font-size:10px;margin-left:2px}.controls{gap:0}.icon-btn{min-width:40px}
+  .chapter-list .chapter-time{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene,.diagram .trace,.diagram .reveal,.diagram .lift{animation:none!important}
+  .diagram .trace{stroke-dashoffset:0}.diagram .reveal{opacity:1}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+  <defs>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M4 20V4l16 16Zm0-6h6v6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l12 7-12 7Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="3"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M11 6 5 12l6 6m8-12-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Zm13 0a4.5 4.5 0 0 1 0 6m3-8a7 7 0 0 1 0 10"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Zm13 1 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-cc" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M10 10a2.5 2.5 0 1 0 0 4m7-4a2.5 2.5 0 1 0 0 4"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+  </defs>
+</svg>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><use href="#i-mark"/></svg>看得見的幾何</div>
+    <div class="top-actions">
+      <button class="outline" id="install" type="button" hidden>安裝教材</button>
+      <button class="outline" id="settings" type="button">旁白設定</button>
+    </div>
+  </header>
+  <main>
+    <section class="player" id="player" aria-label="直式簡報播放器">
+      <div class="stage" id="stage">
+        <div id="scene-mount"></div>
+        <div class="caption-wrap" id="caption-wrap"><p id="caption" class="caption"></p></div>
+      </div>
+      <div class="transport">
+        <input id="timeline" class="timeline" type="range" min="0" max="1" step="0.1" value="0" aria-label="播放進度">
+        <div class="controls">
+          <button class="icon-btn" type="button" id="prev" aria-label="上一章" title="上一章"></button>
+          <button class="icon-btn primary" type="button" id="play" aria-label="暫停" title="暫停"></button>
+          <button class="icon-btn" type="button" id="next" aria-label="下一章" title="下一章"></button>
+          <span class="time" id="time"></span>
+          <button class="icon-btn" type="button" id="audio" aria-label="旁白" aria-pressed="false" title="切換旁白"></button>
+          <button class="icon-btn" type="button" id="cc" aria-label="字幕" aria-pressed="true" title="切換字幕"></button>
+          <button class="icon-btn" type="button" id="full" aria-label="全螢幕" title="全螢幕"></button>
+        </div>
+      </div>
+      <noscript><p>請啟用 JavaScript，以播放這份互動簡報。</p></noscript>
+    </section>
+    <aside class="side" aria-label="播放與章節資訊">
+      <p class="kicker">直式動畫課 · 平面幾何</p>
+      <h1>解釋畢氏定理</h1>
+      <p class="intro">從三個正方形看懂公式，再用拼圖、房間對角線和拖曳實驗驗證它。</p>
+      <div class="audio-row">
+        <button class="listen" type="button" id="listen"></button>
+        <p id="voice-status" role="status"></p>
+      </div>
+      <div class="chapter-head">
+        <h2>章節</h2><span id="record"></span>
+      </div>
+      <ol id="chapters" class="chapter-list"></ol>
+      <div class="study-note">
+        <h2>動手試試</h2>
+        <p>到「拼圖證明」切換排法，再到「拖曳實驗」拉動圓點，看看邊長改變後，面積關係是否依然成立。</p>
+      </div>
+    </aside>
+  </main>
+  <footer>鍵盤操作　空白鍵播放／暫停　← → 切換章節</footer>
+</div>
+<dialog id="voice-dialog" aria-labelledby="voice-heading">
+  <form method="dialog">
+    <h2 id="voice-heading">旁白設定</h2>
+    <label for="voices">瀏覽器提供的中文語音</label>
+    <select id="voices"></select>
+    <p>自動選用 Edge／Windows 提供的台灣華語男聲（如 Zhiwei 或 YunJhe）。語速維持正常。語音清單依裝置而異。</p>
+    <div class="dialog-actions">
+      <button class="outline" type="button" id="test-voice">試聽</button>
+      <button class="outline">完成</button>
+    </div>
+  </form>
+</dialog>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const clock = (seconds) => `${pad(Math.floor(seconds / 60))}:${pad(Math.floor(seconds % 60))}`;
+const limit = (value, min, max) => Math.min(max, Math.max(min, value));
+const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const colors = { a:'#03765e', b:'#b44732', c:'#674293', ink:'#192d27', paper:'#f8f3e5' };
+const fills = { a:'#cceddb', b:'#f5cfbf', c:'#e5d8f0' };
+const formula = (text, small = false) => `<div class="formula${small ? ' small' : ''}">${text}</div>`;
+const abc = '<span class="a">a²</span> + <span class="b">b²</span> = <span class="c">c²</span>';
+const svg = (inner, label, box = '0 0 320 260') => `<svg class="diagram" viewBox="${box}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const pointString = (points) => points.map(([x,y]) => `${x},${y}`).join(' ');
+const line = (x1,y1,x2,y2,color,width=3,extra='') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" ${extra}/>`;
+const label = (x,y,text,color=colors.ink,size=16,extra='') => `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="middle" dominant-baseline="middle" ${extra}>${text}</text>`;
+const polygon = (points, fill, stroke, extra='') => `<polygon points="${pointString(points)}" fill="${fill}" stroke="${stroke}" stroke-width="2.25" stroke-linejoin="round" ${extra}/>`;
+
+function areaSquares(numbers = false) {
+  const squares = [
+    { key:'a', x:142, y:128, length:57, angle:0, cells:3, cx:170.5, cy:173, text:numbers ? '9' : 'a²' },
+    { key:'b', x:66, y:52, length:76, angle:0, cells:4, cx:104, cy:90, text:numbers ? '16' : 'b²' },
+    { key:'c', x:142, y:52, length:95, angle:53.13010235, cells:5, cx:208.5, cy:60, text:numbers ? '25' : 'c²' }
+  ];
+  const tiles = squares.map(({key,x,y,length,angle,cells,cx,cy,text}, index) => {
+    const top = key === 'c' ? y - length : y;
+    const grid = Array.from({length:cells - 1}, (_, i) => {
+      const offset = (i + 1) * length / cells;
+      return line(x + offset,top,x + offset,top + length,colors[key],.75,'opacity=".38"')
+        + line(x,top + offset,x + length,top + offset,colors[key],.75,'opacity=".38"');
+    }).join('');
+    return `<g class="reveal" data-focus="${key}" style="--delay:${.22 + index * .22}s"><g transform="rotate(${angle} ${x} ${y})">
+      <rect x="${x}" y="${top}" width="${length}" height="${length}" fill="${fills[key]}" stroke="${colors[key]}" stroke-width="2.2"/>${grid}</g>
+      ${label(cx,cy,text,colors[key],key === 'a' ? 22 : 26)}</g>`;
+  }).join('');
+  return svg(`
+    <path d="M29 209h259M34 221h83m110-2h58M41 35v162m238-154v147" fill="none" stroke="#789384" stroke-width="1" stroke-dasharray="3 5" opacity=".65"/>
+    <path d="M142 52v76h57Z" fill="#fff9ec" stroke="#243f32" stroke-width="2.7" stroke-linejoin="round"/>
+    ${tiles}
+    <path d="M142 115h13v13" fill="none" stroke="#243f32" stroke-width="1.8"/>
+    ${label(164,115,numbers ? '3' : 'a',colors.a,15)}
+    ${label(151,88,numbers ? '4' : 'b',colors.b,15)}
+    ${label(182,89,numbers ? '5' : 'c',colors.c,15)}
+    ${label(160,222,numbers ? '每小格代表 1 平方單位' : '三邊各向外作一個正方形','#547162',12)}
+  `, numbers ? '三邊長為三、四、五，外側正方形的面積分別為九、十六、二十五' : '直角三角形的三邊外，分別設有 a 平方、b 平方和 c 平方的正方形', '28 -15 264 250');
+}
+
+function rightTriangle(kind) {
+  const C=[55,178], A=[241,178], B=[55,kind === 'quiz' ? 100.5 : 39];
+  const base = polygon([C,A,B],'#fff9eb','#6b8678')
+    + line(...C,...A,colors.a,4.5,'class="trace" data-focus="a" style="--length:190"')
+    + line(...C,...B,colors.b,4.5,'class="trace" data-focus="b" style="--length:142"')
+    + line(...B,...A,colors.c,5,'class="trace" data-focus="c" style="--length:236"')
+    + '<path data-focus="angle" d="M55 157h21v21" fill="none" stroke="#294338" stroke-width="2.5"/>';
+  if (kind === 'quiz') {
+    return svg(base + label(149,197,'12',colors.a,19) + label(35,139,'5',colors.b,19)
+      + label(154,122,'?',colors.c,27), '兩股長五和十二的直角三角形，求斜邊長', '14 78 254 126');
+  }
+  if (kind === 'final') {
+    return svg(base + label(152,201,'a',colors.a,24) + label(37,104,'b',colors.b,24)
+      + label(170,90,'c',colors.c,24)
+      + '<path d="M98 147h53l53-37" stroke="#7aa68e" stroke-width="1.6" stroke-dasharray="3 4" fill="none"/>'
+      + label(139,137,'直角',colors.ink,13), '標記直角、兩股和斜邊的三角形', '13 10 260 209');
+  }
+  return svg(base
+    + '<g class="lift" style="--delay:.15s"><path d="M104 124 77 150m8-2-8 2 1-8" fill="none" stroke="#233a30" stroke-width="1.5"/>'
+    + label(125,120,'90°',colors.ink,21) + '</g>'
+    + '<g class="reveal" style="--delay:.44s">' + label(146,204,'股 a',colors.a,20) + label(36,110,'股 b',colors.b,19) + '</g>'
+    + '<g class="reveal" style="--delay:.75s">' + label(177,93,'斜邊 c',colors.c,20) + '</g>',
+    '直角位於左下角，水平與垂直的兩邊是股，直角的對邊是斜邊', '4 15 264 209');
+}
+
+function proofBoard(layout) {
+  const a=60, b=80, s=a+b;
+  const outline = '<rect x="0" y="0" width="140" height="140" fill="#fff9eb" stroke="#294338" stroke-width="2.5"/>';
+  const triangles = layout === 0
+    ? [[[0,0],[a,0],[0,b]],[[a,0],[s,0],[s,a]],[[s,a],[s,s],[b,s]],[[b,s],[0,s],[0,b]]]
+    : [[[0,0],[a,0],[0,b]],[[a,0],[a,b],[0,b]],[[a,b],[s,b],[s,s]],[[a,b],[s,s],[a,s]]];
+  const remainder = layout === 0
+    ? polygon([[a,0],[s,a],[b,s],[0,b]],fills.c,colors.c) + label(70,72,'c²',colors.c,27)
+    : `<rect x="${a}" y="0" width="${b}" height="${b}" fill="${fills.b}" stroke="${colors.b}" stroke-width="2.25"/>
+      <rect x="0" y="${b}" width="${a}" height="${a}" fill="${fills.a}" stroke="${colors.a}" stroke-width="2.25"/>
+      ${label(100,40,'b²',colors.b,23)}${label(30,110,'a²',colors.a,21)}`;
+  return svg(`<g transform="translate(70 44)">
+    ${line(0,-13,s,-13,'#687f72',1.2)}
+    ${line(0,-18,0,-8,'#687f72',1.2)}${line(s,-18,s,-8,'#687f72',1.2)}
+    ${label(70,-22,'a + b',colors.ink,14)}
+    ${outline}${triangles.map((p,i) => polygon(p,'#efbd75','#775331',`class="lift" style="--delay:${i*.08}s"`)).join('')}
+    <g class="reveal" style="--delay:.42s">${remainder}</g></g>`,
+    layout === 0 ? '四個全等直角三角形沿外框排列，中間剩下斜邊正方形' : '同樣四個全等直角三角形換位置，剩下兩股的正方形', '20 4 240 187');
+}
+
+function roomDiagram() {
+  return svg(`
+    <defs><pattern id="floor-grid" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M0 11V0H11" fill="none" stroke="#6f8a76" stroke-width=".65" opacity=".44"/></pattern></defs>
+    <rect x="37" y="39" width="176" height="132" rx="2" fill="#e9ead9" stroke="#344e41" stroke-width="3"/>
+    <rect x="37" y="39" width="176" height="132" fill="url(#floor-grid)"/>
+    <path d="M37 154h17v17" fill="none" stroke="#40594b" stroke-width="2"/>
+    ${line(37,171,213,39,colors.c,4,'class="trace" style="--length:222"')}
+    <circle cx="37" cy="171" r="4" fill="#264d3e"/><circle cx="213" cy="39" r="4" fill="#264d3e"/>
+    <g class="lift" style="--delay:.5s"><rect x="100" y="89" width="61" height="28" rx="7" fill="#e5d8f0" stroke="#674293"/>
+    ${label(130.5,103,'5 公尺',colors.c,15)}</g>
+    ${label(125,195,'4 公尺',colors.a,15)}${label(26,106,'3 公尺',colors.b,15,'transform="rotate(-90 26 106)"')}
+  `, '長四公尺、寬三公尺的長方形房間，對角線長五公尺', '12 20 226 190');
+}
+
+const lab = { a:3, b:4, drag:null };
+const labCoordinates = { x:64,y:166,scale:15 };
+const labDiagram = () => svg(`
+  <path d="M34 166h194M64 20v172" fill="none" stroke="#719383" stroke-dasharray="3 5" stroke-width="1.3"/>
+  <polygon id="lab-shape" fill="#e1eddc" stroke="#527660" stroke-width="1.4"/>
+  <line id="lab-edge-a" x1="64" y1="166" stroke="${colors.a}" stroke-width="3.5"/>
+  <line id="lab-edge-b" x1="64" y1="166" stroke="${colors.b}" stroke-width="3.5"/>
+  <line id="lab-edge-c" stroke="${colors.c}" stroke-width="3.5"/>
+  <path d="M64 155h11v11" fill="none" stroke="#294338" stroke-width="1.6"/>
+  ${label(125,183,'a',colors.a,15,'id="lab-label-a"')}${label(48,101,'b',colors.b,15,'id="lab-label-b"')}
+  ${label(130,96,'c',colors.c,15,'id="lab-label-c"')}
+  <g class="drag-node" data-axis="a"><circle r="19" fill="transparent"/><circle r="7" fill="${colors.a}" stroke="#fff9e9" stroke-width="2"/></g>
+  <g class="drag-node" data-axis="b"><circle r="19" fill="transparent"/><circle r="7" fill="${colors.b}" stroke="#fff9e9" stroke-width="2"/></g>
+`, '拖曳兩股的端點可調整股長，也可操作下方兩個滑桿', '11 6 226 193');
+const slider = (axis) => `<label for="leg-${axis}"><span class="${axis}-ink">股 ${axis} <output id="value-${axis}"></output></span>
+  <input id="leg-${axis}" type="range" min="2" max="9" step="1" value="${lab[axis]}" aria-label="調整股 ${axis} 長度"></label>`;
+const digits = (v) => Number.isInteger(v) ? String(v) : v.toFixed(2);
+
+const deck = [
+  {
+    chapter:'從對角線開始', title:'畢氏定理<em>看見距離</em>', lead:'知道兩邊，怎麼找到第三邊？',
+    art:() => areaSquares(), body:formula(abc),
+    cues:[[4.4,'你能只量房間的長和寬，'],[5.4,'就知道兩個對角有多遠嗎？'],[7.2,'畢氏定理，讓我們用直角的兩邊算出這段距離。']]
+  },
+  {
+    chapter:'辨認直角與斜邊', title:'先找<em>直角</em>', lead:'夾住直角的是兩股，正對直角的是斜邊。',
+    art:() => rightTriangle('names'), body:'<div class="scene-note">在直角三角形裡，<strong>斜邊最長</strong>。</div>',
+    cues:[[5.0,'先找出九十度的角，圖上的小方框就是記號。'],[5.2,'夾住直角的兩條邊，叫做兩股。'],[6.6,'正對直角的那一邊叫斜邊，也是最長的一邊。']]
+  },
+  {
+    chapter:'三個正方形', title:'把邊長變成<em>面積</em>', lead:'以三條邊為邊長，各畫出一個正方形。',
+    art:() => areaSquares(true), body:formula('<span class="a">9</span> + <span class="b">16</span> = <span class="c">25</span>'),
+    cues:[[5.6,'在三條邊的外側，各畫一個正方形。'],[6.2,'兩股長三和四，正方形面積就是九和十六。'],[5.0,'斜邊長五，它的正方形面積是二十五。'],[4.8,'九加十六，剛好等於二十五。']]
+  },
+  {
+    chapter:'拼圖證明', title:'同一組拼圖，<em>兩種排法</em>', lead:'同一個大正方形，放入四個全等的直角三角形。',
+    art:() => proofBoard(0), artClass:'short',
+    body:formula(abc,true) + '<div class="scene-actions" aria-label="切換拼圖排法"><button class="paper-btn" type="button" data-proof="0">排法一</button><button class="paper-btn" type="button" data-proof="1">排法二</button></div><p class="proof-desc" id="proof-desc"></p>',
+    cues:[[6.2,'排法一，把四個相同的直角三角形沿外框擺好。'],[5.4,'中間四邊都是斜邊長，四角也都是直角。'],[6.2,'排法二，移動這四塊，留下兩股的正方形。'],[6.4,'外框和拼圖的面積都一樣，所以剩下的面積相等。']]
+  },
+  {
+    chapter:'房間的對角線', title:'房間跨一個<em>對角</em>', lead:'長 4 公尺、寬 3 公尺，兩個對角相距多遠？',
+    art:roomDiagram, body:formula('√(<span class="a">4²</span> + <span class="b">3²</span>) = <span class="c">5</span> 公尺',true),
+    cues:[[5.8,'這個長方形房間，長四公尺、寬三公尺。'],[5.2,'兩面牆和對角線，組成一個直角三角形。'],[5.2,'兩股平方相加，得到二十五。'],[4.9,'再開平方根，對角線就是五公尺。']]
+  },
+  {
+    chapter:'拖曳實驗', title:'改變兩股，<em>公式還成立嗎？</em>', lead:'拖曳圓點或滑桿。兩股始終保持垂直。',
+    art:labDiagram, artClass:'lab-art',
+    body:`<div class="rows">${slider('a')}${slider('b')}</div><div id="lab-formula" class="formula small"></div>`,
+    cues:[[6.0,'拖動綠色或橘色圓點，改變兩股的長度。'],[5.0,'也可以用下方的滑桿，試試不一樣的數字。'],[6.4,'只要兩股的夾角保持九十度，平方和就等於斜邊的平方。']]
+  },
+  {
+    chapter:'快問快答', title:'兩股是 5 和 12，<em>斜邊多長？</em>', lead:'選一個答案，或先按暫停，自己算算看。',
+    art:() => rightTriangle('quiz'), artClass:'quiz-art',
+    body:'<div class="quiz-grid" aria-label="選擇斜邊的長度"><button class="paper-btn" type="button" data-answer="7">7</button><button class="paper-btn" type="button" data-answer="13">13</button><button class="paper-btn" type="button" data-answer="17">17</button></div><p class="quiz-feedback" id="quiz-feedback" role="status"></p>',
+    cues:[[9.0,'兩股是五和十二。想一想，斜邊有多長？'],[6.0,'五的平方加十二的平方，等於一百六十九。'],[5.0,'一百六十九的正平方根是十三。']]
+  },
+  {
+    chapter:'三步帶走', title:'記住這<em>三步</em>', lead:'找直角 → 認斜邊 → 用平方關係',
+    art:() => rightTriangle('final'), body:formula(abc) + '<p class="proof-desc">在任何平面直角三角形中都成立。</p>',
+    cues:[[5.3,'第一步，確認有一個直角。'],[5.5,'第二步，找出直角正對的斜邊。'],[6.3,'第三步，兩股的平方相加，等於斜邊的平方。']]
+  }
+];
+
+let duration = 0;
+const moments = [];
+deck.forEach((slide, chapter) => {
+  slide.start = duration;
+  slide.cues.forEach(([seconds,text], beat) => {
+    moments.push({ chapter, beat, text, start:duration, end:duration+seconds });
+    duration += seconds;
+  });
+});
+const lastChapter = deck.length - 1;
+const storageKey = 'see-geometry-pythagoras-v1';
+function readRecord() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey));
+    return { completed:data?.completed === true, solved:data?.solved === true };
+  } catch { return { completed:false, solved:false }; }
+}
+const record = readRecord();
+function updateRecord(changes = {}) {
+  Object.assign(record,changes);
+  try { localStorage.setItem(storageKey,JSON.stringify(record)); } catch { /* Playback works without storage. */ }
+  $('record').textContent = record.completed ? (record.solved ? '已看完 · 已答對' : '已看完') : (record.solved ? '練習已答對' : `${deck.length} 個章節`);
+}
+
+let position = 0;
+let cursor = -1;
+let chapter = -1;
+let proof = 0;
+let answer = null;
+let playing = true;
+let awaitingFirstClick = true;
+let subtitles = true;
+let previousFrame = 0;
+let frameRequest = 0;
+let draggingTimeline = false;
+let resumeAfterSeek = false;
+let entryDirection = '';
+let speechEnabled = false;
+let currentSpeech = null;
+let speechToken = 0;
+let chosenVoice = '';
+let voiceError = '';
+const synth = window.speechSynthesis;
+const maleNames = /Yun[ -]?Jhe|Zhi[ -]?Wei|雲哲|志[偉伟維维威]/i;
+const taiwanVoice = (voice) => /^zh[-_](TW|Hant[-_]TW)$/i.test(voice.lang)
+  || /Taiwan|台灣|臺灣/i.test(voice.name);
+const chineseVoice = (voice) => /^zh(?:$|[-_])/i.test(voice.lang);
+const voiceKey = (voice) => voice.voiceURI || voice.name;
+const available = () => synth?.getVoices() ?? [];
+function pickVoice() {
+  const voices = available();
+  if (chosenVoice) return voices.find((voice) => voiceKey(voice) === chosenVoice);
+  return voices.find((voice) => taiwanVoice(voice) && maleNames.test(voice.name) && voice.default)
+    ?? voices.find((voice) => taiwanVoice(voice) && maleNames.test(voice.name) && voice.localService)
+    ?? voices.find((voice) => taiwanVoice(voice) && maleNames.test(voice.name));
+}
+
+function updateVoiceOptions() {
+  const list = available().filter(chineseVoice);
+  list.sort((a,b) => Number(taiwanVoice(b)) - Number(taiwanVoice(a)) || a.name.localeCompare(b.name));
+  const options = [new Option('自動選擇台灣華語男聲','')];
+  list.forEach((voice) => options.push(new Option(`${voice.name} · ${voice.lang}`,voiceKey(voice))));
+  if (chosenVoice && !list.some((voice) => voiceKey(voice) === chosenVoice)) {
+    options.push(new Option('所選語音目前無法使用',chosenVoice));
+  }
+  $('voices').replaceChildren(...options);
+  $('voices').value = chosenVoice;
+  $('test-voice').disabled = !pickVoice();
+  updateVoiceStatus();
+}
+
+function updateVoiceStatus() {
+  const voice = pickVoice();
+  let status = voice ? `可用語音：${voice.name}` : '找不到台灣華語男聲，可到旁白設定選擇其他中文語音。';
+  if (speechEnabled && voice) status = `旁白已開啟 · ${voice.name}`;
+  if (awaitingFirstClick && voice) status = '已靜音自動播放，點一下即可從頭聆聽。';
+  if (!synth) status = '此瀏覽器未提供語音合成功能。';
+  const message = voiceError || status;
+  if ($('voice-status').textContent !== message) $('voice-status').textContent = message;
+  $('audio').innerHTML = icon(speechEnabled ? 'audio' : 'mute');
+  $('audio').setAttribute('aria-pressed', String(speechEnabled));
+}
+
+function cancelSpeech() {
+  speechToken++;
+  if (currentSpeech) synth?.cancel();
+  currentSpeech = null;
+}
+
+function speak(text) {
+  const voice = pickVoice();
+  if (!voice || !synth || !('SpeechSynthesisUtterance' in window)) return;
+  const token = ++speechToken;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  utterance.lang = voice.lang;
+  utterance.voice = voice;
+  const settle = () => {
+    if (token === speechToken) currentSpeech = null;
+  };
+  const report = () => {
+    if (token !== speechToken) return;
+    settle();
+    if (speechEnabled) {
+      speechEnabled = false;
+      voiceError = '目前無法播放語音，簡報與字幕會繼續播放。';
+      updateVoiceStatus();
+    }
+  };
+  utterance.onend = settle;
+  utterance.onerror = report;
+  currentSpeech = { utterance, deadline:performance.now() + 18000, report };
+  try { synth.speak(utterance); } catch { report(); }
+}
+
+function speakMoment() {
+  cancelSpeech();
+  if (speechEnabled && playing) speak(moments[cursor].text);
+}
+
+function slideHTML(slide, index) {
+  const cover = index === 0 ? ' cover' : '';
+  return `<article class="scene${cover}${entryDirection}" aria-label="${slide.chapter}">
+    <div class="scene-top"><span>畢氏定理</span><span>${pad(index+1)} / ${pad(deck.length)}</span></div>
+    <h2>${slide.title}</h2><p class="lead">${slide.lead}</p>
+    <div class="art ${slide.artClass ?? ''}">${slide.art()}</div>${slide.body}
+  </article>`;
+}
+
+function showProof(layout, manual = false) {
+  const scene = $('scene-mount');
+  if (manual) pause();
+  if (proof !== layout) {
+    scene.querySelector('.art').innerHTML = proofBoard(layout);
+    if (!playing) scene.firstElementChild.classList.remove('paused-motion');
+  }
+  proof = layout;
+  scene.querySelectorAll('[data-proof]').forEach((button) => {
+    button.setAttribute('aria-pressed',String(Number(button.dataset.proof) === layout));
+  });
+  $('proof-desc').textContent = layout === 0 ? '排法一｜剩下一個 c²' : '排法二｜剩下 a² 和 b²';
+}
+
+function updateLab() {
+  const host = $('scene-mount');
+  const {x,y,scale} = labCoordinates;
+  const endX = x + lab.a * scale;
+  const endY = y - lab.b * scale;
+  const sum = lab.a ** 2 + lab.b ** 2;
+  const hypotenuse = Math.sqrt(sum);
+  const put = (id, attrs) => Object.entries(attrs).forEach(([key,value]) => $(id).setAttribute(key,value));
+  put('lab-shape',{points:pointString([[x,y],[endX,y],[x,endY]])});
+  put('lab-edge-a',{x2:endX,y2:y});
+  put('lab-edge-b',{x2:x,y2:endY});
+  put('lab-edge-c',{x1:x,y1:endY,x2:endX,y2:y});
+  put('lab-label-a',{x:(x+endX)/2});
+  put('lab-label-b',{y:(y+endY)/2});
+  put('lab-label-c',{x:(x+endX)/2+9,y:(y+endY)/2-10});
+  for (const [axis,point] of [['a',[endX,y]],['b',[x,endY]]]) {
+    host.querySelector(`[data-axis="${axis}"]`).setAttribute('transform',`translate(${point.join(' ')})`);
+    $(`leg-${axis}`).value = lab[axis];
+    $(`value-${axis}`).value = lab[axis];
+  }
+  const comparison = Number.isInteger(hypotenuse) ? '=' : '≈';
+  $('lab-formula').innerHTML = `<span class="a">${lab.a}²</span> + <span class="b">${lab.b}²</span> = ${sum}<br>斜邊 c ${comparison} <span class="c">${digits(hypotenuse)}</span>`;
+}
+
+function updateQuiz(reveal = false) {
+  const feedback = $('quiz-feedback');
+  const right = answer === 13;
+  feedback.textContent = right ? '答對了！5² + 12² = 169，√169 = 13。'
+    : answer === 7 ? '7 小於股長 12。斜邊是直角三角形中最長的一邊。'
+    : answer === 17 ? '17 是兩股直接相加。先算平方和，再開根號。'
+    : reveal ? '5² + 12² = 169，√169 = 13。' : '先算 5² + 12²，再開平方根。';
+  $('scene-mount').querySelectorAll('[data-answer]').forEach((button) => {
+    const value = Number(button.dataset.answer);
+    button.classList.toggle('correct', value === 13 && (right || reveal));
+    button.classList.toggle('wrong',value === answer && !right);
+    button.setAttribute('aria-pressed',String(value === answer));
+  });
+}
+
+function showMoment(index) {
+  const moment = moments[index];
+  if (moment.chapter !== chapter) {
+    chapter = moment.chapter;
+    proof = 0;
+    lab.drag = null;
+    const slide = deck[chapter];
+    $('scene-mount').innerHTML = slideHTML(slide,chapter);
+    entryDirection = '';
+    if (chapter === 5) updateLab();
+    $('chapters').querySelectorAll('button').forEach((button,i) => {
+      if (i === chapter) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
+  }
+  const focusByChapter = { 1:['angle','ab','c'], 2:['','ab','c','abc'], 7:['angle','c','abc'] };
+  const focus = focusByChapter[chapter]?.[moment.beat] ?? '';
+  $('scene-mount').querySelectorAll('[data-focus]').forEach((item) => {
+    item.classList.toggle('is-highlighted',focus.includes(item.dataset.focus));
+  });
+  if (chapter === 3) {
+    showProof(Number(moment.beat >= 2));
+    if (moment.beat === 1) $('proof-desc').textContent = '每個角由兩個銳角合成，共 90°。';
+  }
+  if (chapter === 6) updateQuiz(moment.beat >= 2);
+  $('caption').textContent = moment.text;
+  cursor = index;
+  speakMoment();
+}
+
+function render() {
+  const index = moments.findIndex((moment) => position < moment.end - .0001);
+  const next = index === -1 ? moments.length - 1 : index;
+  if (next !== cursor) showMoment(next);
+  $('timeline').value = position;
+  const time = `${clock(position)} / ${clock(duration)}`;
+  if ($('time').textContent !== time) {
+    $('time').textContent = time;
+    $('timeline').setAttribute('aria-valuetext',time);
+  }
+  $('prev').disabled = chapter <= 0;
+  $('next').disabled = chapter >= lastChapter;
+}
+
+function syncControls() {
+  const text = playing ? '暫停' : position >= duration - .01 ? '重播' : '播放';
+  $('play').innerHTML = icon(playing ? 'pause' : 'play');
+  $('play').setAttribute('aria-label',text);
+  $('play').title = text;
+  $('scene-mount').firstElementChild?.classList.toggle('paused-motion',!playing);
+}
+
+function start() {
+  if (playing && frameRequest) return;
+  playing = true;
+  if (position >= duration - .01) {
+    answer = null;
+    seek(0);
+  } else {
+    speakMoment();
+  }
+  previousFrame = 0;
+  syncControls();
+  if (!frameRequest) frameRequest = requestAnimationFrame(tick);
+}
+
+function pause() {
+  if (!playing) return;
+  playing = false;
+  cancelAnimationFrame(frameRequest);
+  frameRequest = 0;
+  cancelSpeech();
+  syncControls();
+}
+
+function tick(timestamp) {
+  frameRequest = 0;
+  if (!playing) return;
+  const delta = previousFrame ? Math.min((timestamp - previousFrame) / 1000,.22) : 0;
+  previousFrame = timestamp;
+  if (currentSpeech && timestamp > currentSpeech.deadline) {
+    const expired = currentSpeech;
+    expired.report();
+    synth?.cancel();
+  }
+  const moment = moments[cursor];
+  const target = Math.min(position + delta,duration);
+  position = currentSpeech ? Math.min(target,moment.end - .025) : target;
+  render();
+  if (position >= duration - .0001) {
+    pause();
+    updateRecord({ completed:true });
+  } else {
+    frameRequest = requestAnimationFrame(tick);
+  }
+}
+
+function seek(value) {
+  entryDirection = value < position ? ' back' : '';
+  position = limit(value,0,duration);
+  previousFrame = 0;
+  cursor = -1;
+  render();
+}
+function jump(index) {
+  if (index < 0 || index > lastChapter) return;
+  const sameChapter = index === chapter;
+  seek(deck[index].start);
+  if (sameChapter && !playing) syncControls();
+}
+
+$('chapters').innerHTML = deck.map((slide,index) => `<li><button type="button" data-chapter="${index}">
+  <span class="number" aria-hidden="true">${pad(index+1)}</span><span>${slide.chapter}</span><span class="chapter-time" aria-hidden="true">${clock(slide.start)}</span>
+</button></li>`).join('');
+$('chapters').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-chapter]');
+  if (button) jump(Number(button.dataset.chapter));
+});
+$('timeline').max = duration;
+$('timeline').step = 'any';
+$('listen').innerHTML = icon('audio') + '從頭有聲播放';
+$('prev').innerHTML = icon('prev');
+$('next').innerHTML = icon('next');
+$('cc').innerHTML = icon('cc');
+$('full').innerHTML = icon('full');
+if (!$('player').requestFullscreen) $('full').hidden = true;
+
+$('play').addEventListener('click', () => playing ? pause() : start());
+$('prev').addEventListener('click', () => jump(chapter-1));
+$('next').addEventListener('click', () => jump(chapter+1));
+$('listen').addEventListener('click', () => {
+  awaitingFirstClick = false;
+  voiceError = '';
+  if (!pickVoice()) {
+    updateVoiceStatus();
+    $('settings').click();
+    return;
+  }
+  pause();
+  speechEnabled = true;
+  answer = null;
+  seek(0);
+  updateVoiceStatus();
+  start();
+});
+$('audio').addEventListener('click', () => {
+  awaitingFirstClick = false;
+  voiceError = '';
+  if (!speechEnabled && !pickVoice()) {
+    updateVoiceStatus();
+    $('settings').click();
+    return;
+  }
+  speechEnabled = !speechEnabled;
+  updateVoiceStatus();
+  if (speechEnabled && !playing) start();
+  else speakMoment();
+});
+$('cc').addEventListener('click', () => {
+  subtitles = !subtitles;
+  $('caption-wrap').hidden = !subtitles;
+  $('cc').setAttribute('aria-pressed',String(subtitles));
+});
+$('full').addEventListener('click', () => {
+  const task = document.fullscreenElement ? document.exitFullscreen() : $('player').requestFullscreen();
+  task.catch(() => { $('full').title = '瀏覽器目前無法切換全螢幕'; });
+});
+const endSeek = () => {
+  if (!draggingTimeline) return;
+  draggingTimeline = false;
+  if (resumeAfterSeek && position < duration - .01) start();
+  else syncControls();
+};
+$('timeline').addEventListener('pointerdown', () => {
+  draggingTimeline = true;
+  resumeAfterSeek = playing;
+  pause();
+});
+window.addEventListener('pointerup',endSeek);
+window.addEventListener('pointercancel',endSeek);
+$('timeline').addEventListener('input', (event) => {
+  seek(Number(event.target.value));
+  if (position >= duration - .01) pause();
+  syncControls();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('button,input,select,dialog')) return;
+  if (event.code === 'Space') {
+    event.preventDefault();
+    if (playing) pause(); else start();
+  }
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    jump(chapter + (event.key === 'ArrowLeft' ? -1 : 1));
+  }
+});
+
+$('scene-mount').addEventListener('click', (event) => {
+  const layoutButton = event.target.closest('[data-proof]');
+  const answerButton = event.target.closest('[data-answer]');
+  if (layoutButton) showProof(Number(layoutButton.dataset.proof),true);
+  if (answerButton) {
+    pause();
+    answer = Number(answerButton.dataset.answer);
+    if (answer === 13) updateRecord({ solved:true });
+    updateQuiz();
+  }
+});
+$('scene-mount').addEventListener('input', (event) => {
+  const axis = event.target.id === 'leg-a' ? 'a' : event.target.id === 'leg-b' ? 'b' : null;
+  if (!axis) return;
+  pause();
+  lab[axis] = Number(event.target.value);
+  updateLab();
+});
+$('scene-mount').addEventListener('pointerdown', (event) => {
+  const node = event.target.closest('[data-axis]');
+  if (!node || lab.drag || event.button !== 0) return;
+  event.preventDefault();
+  pause();
+  node.setPointerCapture(event.pointerId);
+  lab.drag = { id:event.pointerId, axis:node.dataset.axis, diagram:node.ownerSVGElement };
+});
+$('scene-mount').addEventListener('pointermove', (event) => {
+  if (lab.drag?.id !== event.pointerId) return;
+  const { axis, diagram } = lab.drag;
+  const matrix = diagram.getScreenCTM();
+  if (!matrix) return;
+  const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+  const {x,y,scale} = labCoordinates;
+  lab[axis] = limit(Math.round((axis === 'a' ? point.x-x : y-point.y) / scale),2,9);
+  updateLab();
+});
+for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+  $('scene-mount').addEventListener(type, (event) => {
+    if (lab.drag?.id === event.pointerId) lab.drag = null;
+  });
+}
+
+$('settings').addEventListener('click', () => {
+  pause();
+  updateVoiceOptions();
+  $('voice-dialog').showModal();
+});
+$('voices').addEventListener('change', () => {
+  cancelSpeech();
+  chosenVoice = $('voices').value;
+  voiceError = '';
+  updateVoiceOptions();
+});
+$('test-voice').addEventListener('click', () => {
+  cancelSpeech();
+  speak('你好，接下來一起來看畢氏定理。');
+});
+$('voice-dialog').addEventListener('close', () => {
+  cancelSpeech();
+  if (!pickVoice()) speechEnabled = false;
+  updateVoiceStatus();
+});
+synth?.addEventListener('voiceschanged',updateVoiceOptions);
+
+let installEvent;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installEvent = event;
+  $('install').hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  installEvent = null;
+  $('install').hidden = true;
+});
+$('install').addEventListener('click', async () => {
+  if (!installEvent) return;
+  const promptEvent = installEvent;
+  installEvent = null;
+  $('install').hidden = true;
+  try { await promptEvent.prompt(); } catch { /* The browser menu remains available. */ }
+});
+if (/^https?:$/.test(location.protocol)) {
+  const manifest = document.createElement('link');
+  manifest.rel = 'manifest';
+  manifest.href = './manifest.webmanifest';
+  document.head.append(manifest);
+  if ('serviceWorker' in navigator && isSecureContext) {
+    navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('無法啟用離線快取',error));
+  }
+}
+updateVoiceOptions();
+updateRecord();
+render();
+syncControls();
+frameRequest = requestAnimationFrame(tick);
+</script>
+</body>
+</html>
